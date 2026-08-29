@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;font:14px system-ui,sans-serif}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+</style>
+<title>Backlog do Piso TECAN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* ==========================================================================
+   TOKENS — a página assume um tema só, o escuro de sala de operação.
+   Toda cor sai daqui; nenhuma fica presa dentro de media query.
+   ========================================================================== */
+:root{
+  /* Tema único: console de operação noturna. Toda cor é declarada aqui. */
+  color-scheme: dark;
+
+  --bg:#080d12;
+  --bg-2:#0b1219;
+  --panel:#111a22;
+  --panel-2:#16212b;
+  --panel-3:#1c2935;
+  --line:#1e2b36;
+  --line-2:#2c3d4b;
+
+  --ink:#e8f0f7;
+  --ink-2:#a3b4c4;
+  --ink-3:#71879a;
+
+  --accent:#4ea8f5;
+  --accent-2:#7cc3ff;
+  --accent-ink:#04121e;
+  --accent-soft:rgba(78,168,245,.13);
+  --accent-line:rgba(78,168,245,.34);
+
+  --crit:#ff6f61;
+  --crit-tint:rgba(255,111,97,.14);
+  --crit-line:rgba(255,111,97,.42);
+  --warn:#f5b544;
+  --warn-tint:rgba(245,181,68,.14);
+  --warn-line:rgba(245,181,68,.40);
+  --ok:#3fcf9a;
+  --ok-tint:rgba(63,207,154,.13);
+  --ok-line:rgba(63,207,154,.38);
+  --info:#4fc7e8;
+  --info-tint:rgba(79,199,232,.13);
+  --info-line:rgba(79,199,232,.40);
+  --violeta:#b18aff;
+  --violeta-tint:rgba(177,138,255,.14);
+  --violeta-line:rgba(177,138,255,.42);
+
+  --shadow-1:0 1px 2px rgba(0,0,0,.45);
+  --shadow-2:0 2px 4px rgba(0,0,0,.45), 0 22px 46px -24px rgba(0,0,0,.9);
+
+  --r-s:6px;
+  --r-m:10px;
+  --r-l:16px;
+
+  --sans:"IBM Plex Sans", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --cond:"Barlow Condensed", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+*::-webkit-scrollbar{width:11px;height:11px}
+*::-webkit-scrollbar-track{background:var(--bg)}
+*::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px;border:3px solid var(--bg)}
+*::-webkit-scrollbar-thumb:hover{background:#3a4d5d}
+
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(1100px 460px at 76% -8%, rgba(78,168,245,.10), transparent 62%),
+    linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 46%);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+
+:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+  border-radius:3px;
+}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* ==========================================================================
+   CABEÇALHO
+   ========================================================================== */
+.top{
+  position:sticky;top:0;z-index:40;
+  background:rgba(11,18,25,.86);
+  backdrop-filter:blur(12px) saturate(1.2);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(255,255,255,.02);
+}
+.top-in{
+  display:flex;align-items:center;gap:18px;
+  min-height:62px;padding-top:10px;padding-bottom:10px;
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:11px;margin-right:2px}
+.brand-mark{
+  width:32px;height:32px;flex:none;border-radius:8px;
+  background:linear-gradient(160deg, var(--accent-2), var(--accent));
+  color:var(--accent-ink);
+  display:grid;place-items:center;
+  box-shadow:0 0 0 1px rgba(124,195,255,.35), 0 6px 18px -8px rgba(78,168,245,.9);
+  font-family:var(--cond);font-weight:700;font-size:15px;letter-spacing:.04em;
+}
+.brand-txt{display:flex;flex-direction:column;line-height:1.1}
+.brand-txt b{
+  font-family:var(--cond);font-weight:700;font-size:19px;
+  letter-spacing:.045em;text-transform:uppercase;
+}
+.brand-txt span{
+  font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;
+}
+.route{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--cond);font-weight:600;font-size:16px;letter-spacing:.08em;
+  padding:5px 12px;border-radius:999px;
+  border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
+}
+.route svg{width:15px;height:15px;flex:none}
+.top-sp{flex:1 1 auto}
+.top-file{
+  display:none;align-items:center;gap:9px;min-width:0;
+  font-size:12.5px;color:var(--ink-3);
+}
+.top-file b{
+  color:var(--ink-2);font-weight:500;font-family:var(--mono);font-size:12px;
+  max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+body.has-data .top-file{display:flex}
+
+/* botões */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid var(--line-2);background:var(--panel);color:var(--ink);
+  padding:8px 14px;border-radius:var(--r-m);cursor:pointer;
+  font-size:13.5px;font-weight:500;
+  transition:background .15s ease, border-color .15s ease, transform .1s ease;
+}
+.btn:hover{background:var(--panel-2);border-color:var(--accent-line)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:15px;height:15px;flex:none}
+.btn-primary{
+  background:var(--accent);border-color:var(--accent);color:var(--accent-ink);
+  font-weight:600;
+}
+.btn-primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+.btn-ghost:hover{background:var(--panel-2);border-color:var(--line);color:var(--ink)}
+.btn-lg{padding:12px 22px;font-size:15px;border-radius:12px}
+.btn-sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ==========================================================================
+   ZONA DE CARGA
+   ========================================================================== */
+.stage{padding:40px 0 64px}
+body.has-data .stage{padding:22px 0 64px}
+
+.drop{
+  position:relative;overflow:hidden;
+  border:1.5px dashed var(--line-2);border-radius:var(--r-l);
+  background:var(--panel);
+  padding:44px 38px 42px;
+  min-height:min(64vh,560px);
+  display:flex;align-items:center;
+  transition:border-color .18s ease, background .18s ease;
+}
+.drop-in{width:100%}
+.drop-in{
+  display:grid;gap:44px;align-items:center;
+  grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);
+}
+@media (max-width:900px){ .drop-in{grid-template-columns:1fr;gap:30px} }
+.drop::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:6px;
+  background:repeating-linear-gradient(115deg,
+    var(--accent-line) 0 14px, transparent 14px 28px);
+  opacity:.75;
+}
+.drop.is-over{border-color:var(--accent);background:var(--accent-soft)}
+.drop h1{
+  font-family:var(--cond);font-weight:700;
+  font-size:clamp(30px,3.6vw,44px);line-height:1.03;
+  letter-spacing:.005em;margin-bottom:14px;max-width:19ch;
+}
+.drop h1 em{font-style:normal;color:var(--accent)}
+.drop .lede{
+  max-width:52ch;color:var(--ink-2);font-size:15.5px;
+}
+.drop-icon{
+  width:52px;height:52px;margin:0 0 18px;border-radius:14px;
+  display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);
+  border:1px solid var(--accent-line);
+}
+.drop-icon svg{width:28px;height:28px}
+.drop-cta{ display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 10px; }
+.drop-hint{
+  font-size:13px;color:var(--ink-3);
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+}
+kbd{
+  font-family:var(--mono);font-size:11.5px;font-weight:500;
+  border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;
+  padding:1px 6px;background:var(--panel-2);color:var(--ink-2);
+}
+.ways{
+  display:grid;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r-m);
+  overflow:hidden;
+}
+.way{
+  background:var(--panel-2);padding:15px 18px;
+  display:grid;grid-template-columns:26px 1fr;gap:0 12px;align-items:baseline;
+}
+.way::before{
+  content:attr(data-n);grid-row:1 / span 2;
+  font-family:var(--cond);font-weight:700;font-size:20px;line-height:1;
+  color:var(--accent);opacity:.65;font-variant-numeric:tabular-nums;
+}
+.way b{
+  font-family:var(--cond);text-transform:uppercase;
+  letter-spacing:.09em;font-size:13px;color:var(--ink);font-weight:600;
+  margin-bottom:4px;
+}
+.way span{font-size:13.5px;color:var(--ink-2);line-height:1.45}
+
+/* barra fina depois que carrega */
+.reload{
+  display:none;align-items:center;gap:12px;flex-wrap:wrap;
+  border:1px solid var(--line);border-radius:var(--r-m);
+  background:var(--panel);padding:10px 14px;margin-bottom:22px;
+  font-size:13px;color:var(--ink-3);
+}
+body.has-data .reload{display:flex}
+body.has-data .drop{display:none}
+
+.alert{
+  display:flex;gap:11px;align-items:flex-start;
+  border:1px solid var(--crit);background:var(--crit-tint);
+  color:var(--ink);border-radius:var(--r-m);padding:13px 15px;
+  margin-top:20px;text-align:left;font-size:13.5px;
+}
+.alert svg{width:17px;height:17px;color:var(--crit);flex:none;margin-top:2px}
+.alert b{display:block;margin-bottom:2px}
+.alert code{font-family:var(--mono);font-size:12px;word-break:break-word}
+
+/* ==========================================================================
+   PAINEL DE RESULTADO
+   ========================================================================== */
+.results{display:none}
+body.has-data .results{display:block;animation:rise .4s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.sum{
+  display:grid;gap:14px;
+  grid-template-columns:repeat(auto-fit,minmax(184px,1fr));
+  margin-bottom:14px;
+}
+.card{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r-m);padding:15px 17px 14px;
+  box-shadow:var(--shadow-1);
+  text-align:left;cursor:pointer;
+  transition:border-color .15s ease, transform .12s ease, box-shadow .15s ease;
+}
+.card::after{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--tone,var(--line-2));
+  box-shadow:0 0 18px 0 var(--tone,transparent);
+}
+.card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120px 70px at 6% 0%, var(--glow,transparent), transparent 70%);
+}
+.card--crit{--glow:rgba(255,111,97,.16)}
+.card--warn{--glow:rgba(245,181,68,.14)}
+.card--ok{--glow:rgba(63,207,154,.12)}
+.card--info{--glow:rgba(79,199,232,.12)}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow-2);border-color:var(--line-2)}
+.card[aria-pressed="true"]{
+  border-color:var(--tone,var(--accent));
+  box-shadow:var(--shadow-2), inset 0 0 0 1px var(--tone,var(--accent));
+}
+.card-k{
+  font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;
+  font-size:12px;font-weight:600;color:var(--ink-3);
+  display:flex;align-items:center;gap:7px;width:100%;
+}
+.card-dot{width:8px;height:8px;border-radius:50%;background:var(--tone,var(--line-2));flex:none}
+.card-n{
+  display:block;font-family:var(--cond);font-weight:700;font-size:40px;
+  line-height:1;letter-spacing:-.01em;margin-top:8px;color:var(--tone,var(--ink));
+  font-variant-numeric:tabular-nums;
+}
+.card-s{display:block;font-size:12.5px;color:var(--ink-3);margin-top:4px;line-height:1.35}
+.card--crit{--tone:var(--crit)}
+.card--warn{--tone:var(--warn)}
+.card--ok{--tone:var(--ok)}
+.card--info{--tone:var(--info)}
+
+.meterwrap{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r-m);padding:13px 16px;margin-bottom:22px;
+  box-shadow:var(--shadow-1);
+}
+.meter{
+  flex:1 1 320px;min-width:240px;height:12px;border-radius:999px;
+  background:#0a1016;border:1px solid var(--line);
+  display:flex;overflow:hidden;
+}
+.meter i{display:block;height:100%;transition:width .5s ease}
+.meter .m-crit{background:var(--crit)}
+.meter .m-warn{background:var(--warn)}
+.meter .m-ok{background:var(--ok)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:2px;flex:none}
+
+/* abas + ferramentas */
+.tools{
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.tabs{
+  display:flex;gap:4px;flex-wrap:wrap;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:4px;box-shadow:var(--shadow-1);
+}
+.tab{
+  border:0;background:transparent;color:var(--ink-2);cursor:pointer;
+  padding:8px 13px;border-radius:9px;font-size:13.5px;font-weight:500;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:background .15s ease,color .15s ease;
+}
+.tab:hover{background:var(--panel-2);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.tab b{
+  font-family:var(--mono);font-size:12px;font-weight:600;
+  padding:1px 7px;border-radius:999px;
+  background:var(--panel-2);color:var(--ink-2);
+}
+.tab[aria-selected="true"] b{background:rgba(4,18,30,.28);color:var(--accent-ink)}
+
+.search{
+  position:relative;flex:1 1 220px;min-width:180px;
+}
+.search input{
+  width:100%;padding:9px 12px 9px 34px;
+  border:1px solid var(--line-2);border-radius:10px;
+  background:var(--panel);font-size:13.5px;
+}
+.search input::placeholder{color:var(--ink-3)}
+.search svg{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  width:15px;height:15px;color:var(--ink-3);pointer-events:none;
+}
+.sel{
+  padding:9px 11px;border:1px solid var(--line-2);border-radius:10px;
+  background:var(--panel);font-size:13.5px;cursor:pointer;
+}
+
+/* ==========================================================================
+   QUADRO DE AWBs
+   ========================================================================== */
+.board{display:flex;flex-direction:column;gap:8px}
+.board-head{
+  display:grid;align-items:end;gap:14px;
+  grid-template-columns:94px minmax(230px,1.5fr) 104px 104px minmax(132px,.9fr) 158px 92px;
+  padding:0 16px 8px;
+  font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;
+  font-size:11.5px;font-weight:600;color:var(--ink-3);
+}
+.awb-row{
+  position:relative;overflow:hidden;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r-m);box-shadow:var(--shadow-1);
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+.awb-row:hover{border-color:var(--line-2);box-shadow:var(--shadow-2)}
+.awb-row::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--tone,var(--line-2));
+}
+.awb-row[data-tone="crit"]{--tone:var(--crit);--wash:var(--crit-tint)}
+.awb-row[data-tone="warn"]{--tone:var(--warn);--wash:var(--warn-tint)}
+.awb-row[data-tone="ok"]{--tone:var(--ok);--wash:var(--ok-tint)}
+.awb-row[data-tone="info"]{--tone:var(--info);--wash:var(--info-tint)}
+.awb-row[data-tone="mute"]{--tone:var(--line-2);--wash:transparent}
+.awb-row[data-tone="crit"]{background:linear-gradient(90deg,var(--wash),transparent 58%),var(--panel)}
+.awb-row[data-tone="crit"]::before{box-shadow:0 0 20px 1px rgba(255,111,97,.55)}
+.awb-row[data-tone="warn"]::before{box-shadow:0 0 16px 1px rgba(245,181,68,.32)}
+.awb-row:hover{background:linear-gradient(90deg,var(--wash),transparent 58%),var(--panel-2)}
+
+.awb-main{
+  display:grid;align-items:center;gap:14px;
+  grid-template-columns:94px minmax(230px,1.5fr) 104px 104px minmax(132px,.9fr) 158px 92px;
+  padding:13px 16px 13px 20px;
+}
+.days{display:flex;flex-direction:column;gap:5px}
+.days-n{
+  font-family:var(--cond);font-weight:700;font-size:31px;line-height:.95;
+  color:var(--tone,var(--ink));font-variant-numeric:tabular-nums;
+  display:flex;align-items:baseline;gap:5px;
+}
+.days-n small{
+  font-family:var(--sans);font-size:11px;font-weight:500;
+  color:var(--ink-3);letter-spacing:.02em;
+}
+.days-bar{
+  height:4px;border-radius:999px;background:#0a1016;
+  border:1px solid var(--line);overflow:hidden;
+}
+.days-bar i{display:block;height:100%;background:var(--tone,var(--line-2))}
+.days-na{font-family:var(--cond);font-size:15px;color:var(--ink-3);letter-spacing:.06em}
+
+.ident{min-width:0}
+.cli-nome{
+  font-size:14.5px;font-weight:600;letter-spacing:-.005em;line-height:1.25;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.awb-no{
+  font-family:var(--mono);font-size:13.5px;color:var(--ink-2);
+  margin-top:4px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  font-variant-numeric:tabular-nums;
+}
+.awb-no .awb-pre{color:var(--ink-3);font-size:12.5px}
+.awb-no b{
+  font-weight:600;color:var(--ink);letter-spacing:.02em;
+  margin-left:-4px;
+}
+.awb-extra{font-family:var(--sans);font-size:11.5px;color:var(--ink-3)}
+.awb-extra::before{content:"·";margin-right:6px;color:var(--line-2)}
+
+.copy-awb{
+  display:inline-grid;place-items:center;flex:none;
+  width:24px;height:24px;border-radius:7px;cursor:pointer;
+  border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink-3);
+  transition:color .15s ease, border-color .15s ease, background .15s ease, transform .1s ease;
+}
+.copy-awb svg{width:13px;height:13px}
+.copy-awb:hover{color:var(--accent-2);border-color:var(--accent-line);background:var(--accent-soft)}
+.copy-awb:active{transform:scale(.92)}
+.copy-awb.is-ok{color:var(--ok);border-color:var(--ok-line);background:var(--ok-tint)}
+.awb-lbl{
+  font-family:var(--cond);font-weight:600;font-size:11px;letter-spacing:.13em;
+  color:var(--ink-3);text-transform:uppercase;
+}
+
+.acao{
+  display:inline-flex;align-items:center;gap:7px;justify-self:start;
+  font-family:var(--cond);font-weight:600;text-transform:uppercase;
+  letter-spacing:.07em;font-size:13.5px;line-height:1.1;
+  padding:7px 12px;border-radius:9px;border:1px solid var(--line-2);
+  background:var(--panel-2);color:var(--ink-2);white-space:nowrap;
+}
+.acao i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.acao-baixar{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.acao-desemb{color:var(--info);border-color:var(--info);background:var(--info-tint)}
+.acao-chamado{color:var(--violeta);border-color:var(--violeta-line);background:var(--violeta-tint)}
+.acao-conferir{color:var(--warn);border-color:var(--warn);background:var(--warn-tint)}
+.acao-nada{color:var(--ink-3)}
+.dt{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.dt small{display:none;font-family:var(--sans);font-size:11px;color:var(--ink-3);margin-bottom:1px}
+.dt .none{color:var(--ink-3)}
+
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11.5px;font-weight:500;letter-spacing:.01em;
+  padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink-2);
+  max-width:100%;
+}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.chip-info{border-color:var(--info-line);background:var(--info-tint);color:var(--info)}
+.chip-crit{border-color:var(--crit-line);background:var(--crit-tint);color:var(--crit)}
+.chip-warn{border-color:var(--warn-line);background:var(--warn-tint);color:var(--warn)}
+.chip-ok{border-color:var(--ok-line);background:var(--ok-tint);color:var(--ok)}
+.chip-violeta{border-color:var(--violeta-line);background:var(--violeta-tint);color:var(--violeta)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.chips .chip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:1.5}
+
+.row-act{display:flex;justify-content:flex-end}
+.row-toggle{
+  border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);
+  border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
+}
+.row-toggle:hover{border-color:var(--accent-line);color:var(--ink)}
+.row-toggle svg{width:12px;height:12px;transition:transform .2s ease}
+.row-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+.row-detail{
+  border-top:1px dashed var(--line-2);
+  padding:14px 20px 16px;background:rgba(0,0,0,.22);
+}
+.detail-nota{
+  font-size:12.5px;color:var(--ink-2);margin-bottom:12px;
+  border-left:2px solid var(--warn);padding-left:10px;
+}
+.kv{
+  display:grid;gap:10px 22px;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+}
+.kv div{min-width:0}
+.kv dt{
+  font-family:var(--sans);letter-spacing:.02em;
+  font-size:11.5px;font-weight:600;color:var(--ink-3);
+}
+.kv dd{
+  margin:2px 0 0;font-family:var(--mono);font-size:12.5px;color:var(--ink);
+  word-break:break-word;
+}
+
+.empty{
+  border:1px dashed var(--line-2);border-radius:var(--r-m);
+  background:var(--panel);padding:44px 24px;text-align:center;
+}
+.empty b{
+  display:block;font-family:var(--cond);font-size:22px;letter-spacing:.02em;
+  margin-bottom:6px;
+}
+.empty span{color:var(--ink-3);font-size:14px}
+.empty .ok-mark{
+  width:44px;height:44px;border-radius:50%;margin:0 auto 14px;
+  display:grid;place-items:center;background:var(--ok-tint);color:var(--ok);
+}
+.empty .ok-mark svg{width:22px;height:22px}
+
+.note{
+  font-size:12.5px;color:var(--ink-3);margin-top:16px;line-height:1.6;
+  border-top:1px solid var(--line);padding-top:14px;
+}
+
+/* ==========================================================================
+   MODAIS
+   ========================================================================== */
+.scrim{
+  position:fixed;inset:0;z-index:60;
+  background:rgba(8,12,16,.55);backdrop-filter:blur(3px);
+  display:grid;place-items:center;padding:24px;
+}
+.scrim[hidden]{display:none}
+.modal{
+  width:min(760px,100%);max-height:86vh;overflow:auto;
+  background:var(--panel);border:1px solid var(--line-2);
+  border-radius:var(--r-l);box-shadow:var(--shadow-2);
+}
+.modal-top{
+  position:sticky;top:0;z-index:1;
+  display:flex;align-items:center;gap:12px;
+  padding:16px 20px;border-bottom:1px solid var(--line);
+  background:var(--panel);
+}
+.modal-top h2{
+  font-family:var(--cond);font-size:21px;letter-spacing:.03em;
+  text-transform:uppercase;font-weight:700;flex:1;
+}
+.modal-body{padding:20px}
+.modal-foot{
+  display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
+  padding:14px 20px;border-top:1px solid var(--line);
+  position:sticky;bottom:0;background:var(--panel);
+}
+.x{
+  border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);
+  width:30px;height:30px;border-radius:8px;cursor:pointer;display:grid;place-items:center;
+}
+.x:hover{color:var(--ink);border-color:var(--line-2)}
+.x svg{width:14px;height:14px}
+
+.fieldrow{
+  display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  margin-bottom:18px;
+}
+.field label{
+  display:block;font-family:var(--cond);text-transform:uppercase;
+  letter-spacing:.09em;font-size:11.5px;font-weight:600;color:var(--ink-3);
+  margin-bottom:5px;
+}
+.field input,.field select{
+  width:100%;padding:9px 11px;border:1px solid var(--line-2);
+  border-radius:9px;background:var(--panel-2);font-size:14px;
+}
+.field .tip{font-size:11.5px;color:var(--ink-3);margin-top:4px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink-2)}
+.check input{margin-top:3px;accent-color:var(--accent)}
+
+.sub{
+  font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;
+  font-size:12.5px;font-weight:600;color:var(--ink-3);
+  margin:24px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line);
+}
+.sub:first-child{margin-top:0}
+
+table.grid{width:100%;border-collapse:collapse;font-size:13px}
+table.grid th{
+  text-align:left;font-family:var(--cond);text-transform:uppercase;
+  letter-spacing:.08em;font-size:11px;color:var(--ink-3);font-weight:600;
+  padding:6px 8px;border-bottom:1px solid var(--line);
+}
+table.grid td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.grid td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+table.grid tr:last-child td{border-bottom:0}
+.scrollx{overflow-x:auto}
+.mono{font-family:var(--mono);font-size:12.5px}
+
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);
+  z-index:80;opacity:0;pointer-events:none;
+  background:var(--ink);color:var(--bg);
+  padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:500;
+  box-shadow:var(--shadow-2);
+  transition:opacity .2s ease, transform .2s ease;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ==========================================================================
+   RESPONSIVO
+   ========================================================================== */
+@media (max-width:940px){
+  .board-head{display:none}
+  .awb-main{
+    grid-template-columns:80px 1fr;
+    grid-template-areas:"days ident" "days dates" "acao chips" "act act";
+    gap:10px 14px;
+  }
+  .awb-main .days{grid-area:days}
+  .awb-main .ident{grid-area:ident}
+  .awb-main .dt-a{grid-area:dates}
+  .awb-main .dt-b{display:none}
+  .awb-main .dt small{display:block}
+  .awb-main .acao-cel{grid-area:acao}
+  .awb-main .chips{grid-area:chips;align-items:center}
+  .awb-main .row-act{grid-area:act;justify-content:flex-start}
+}
+@media (max-width:640px){
+  .wrap{padding:0 15px}
+  .drop{padding:32px 18px 30px;min-height:0}
+  .card-n{font-size:32px}
+  .top-in{min-height:auto;gap:12px}
+  .brand-txt span{display:none}
+  .reload > span:first-child{display:none}
+  .sum{grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:12px 13px}
+  .drop h1{max-width:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+
+@media print{
+  .top,.tools,.reload,.meterwrap,.row-act,.note,.copy-awb{display:none !important}
+  body{background:#fff;background-image:none;color:#111}
+  .awb-row,.card{break-inside:avoid;box-shadow:none;background:#fff;border-color:#bbb}
+  .cli-nome,.awb-no b,.days-n,.card-n{color:#111 !important}
+}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <div class="brand-mark">TC</div>
+      <div class="brand-txt">
+        <b>Piso TECAN</b>
+        <span>Backlog de baixa e desembarque</span>
+      </div>
+    </div>
+
+    <span class="route" id="routeBadge">
+      MAO
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      VCP
+    </span>
+
+    <div class="top-file">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+      <b id="fileName">—</b>
+      <span id="fileMeta"></span>
+    </div>
+
+    <span class="top-sp"></span>
+
+    <button class="btn btn-sm" id="btnClientes" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clientes
+    </button>
+    <button class="btn btn-sm" id="btnAjustes" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+      Ajustes
+    </button>
+  </div>
+</header>
+
+<main class="wrap stage">
+
+  <!-- ====================== ZONA DE CARGA ====================== -->
+  <section class="drop" id="dropZone" aria-label="Carregar relatório de backlog">
+   <div class="drop-in">
+    <div>
+    <div class="drop-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+    </div>
+    <h1>Cole o relatório da Azul e veja <em>o que ainda está no piso</em></h1>
+    <p class="lede">A página lê o arquivo inteiro, separa só os clientes do TECAN na rota MAO&nbsp;→&nbsp;VCP e mostra, em ordem de criticidade, o que falta dar baixa e o que ainda nem desembarcou. Nada sai do seu navegador.</p>
+
+    <div class="drop-cta">
+      <button class="btn btn-primary btn-lg" id="btnPick" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/></svg>
+        Escolher arquivo
+      </button>
+      <button class="btn btn-lg" id="btnPaste" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+        Colar da planilha
+      </button>
+      <button class="btn btn-lg btn-ghost" id="btnDemo" type="button">Ver com dados de exemplo</button>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt" hidden>
+    </div>
+
+    <p class="drop-hint">
+      Arraste o arquivo aqui, ou selecione as células no Excel e aperte <kbd>Ctrl</kbd>+<kbd>V</kbd> nesta página.
+    </p>
+
+    <div id="loadError" hidden></div>
+    </div>
+
+    <div class="ways">
+      <div class="way" data-n="1">
+        <b>Traga o relatório</b>
+        <span>Arquivo .xlsx ou .csv da Azul, ou as células copiadas direto da planilha.</span>
+      </div>
+      <div class="way" data-n="2">
+        <b>O filtro é automático</b>
+        <span>Rota, clientes do TECAN, RETIRA × ENTREGA e status de concluída já vêm aplicados.</span>
+      </div>
+      <div class="way" data-n="3">
+        <b>Trabalhe de cima para baixo</b>
+        <span>A lista abre pela AWB há mais tempo no piso: vermelho acima de 20 dias, amarelo a partir de 10.</span>
+      </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- ====================== RESULTADO ====================== -->
+  <div class="results" id="results">
+
+    <div class="reload">
+      <span>Relatório carregado.</span>
+      <button class="btn btn-sm" id="btnOther" type="button">Carregar outro relatório</button>
+      <button class="btn btn-sm btn-ghost" id="btnDemo2" type="button">Dados de exemplo</button>
+      <span class="top-sp"></span>
+      <span id="refDate"></span>
+    </div>
+
+    <section class="sum" id="sumCards" aria-label="Resumo do piso">
+      <button class="card card--crit" type="button" data-sev="critico" aria-pressed="false">
+        <span class="card-k"><i class="card-dot"></i> Crítico</span>
+        <span class="card-n" id="nCrit">0</span>
+        <span class="card-s" id="sCrit">mais de 20 dias no piso</span>
+      </button>
+      <button class="card card--warn" type="button" data-sev="atencao" aria-pressed="false">
+        <span class="card-k"><i class="card-dot"></i> Atenção</span>
+        <span class="card-n" id="nWarn">0</span>
+        <span class="card-s" id="sWarn">10 a 20 dias no piso</span>
+      </button>
+      <button class="card card--ok" type="button" data-sev="normal" aria-pressed="false">
+        <span class="card-k"><i class="card-dot"></i> No prazo</span>
+        <span class="card-n" id="nOk">0</span>
+        <span class="card-s" id="sOk">menos de 10 dias</span>
+      </button>
+      <button class="card card--info" type="button" data-sev="desembarque" aria-pressed="false">
+        <span class="card-k"><i class="card-dot"></i> Ainda não chegou</span>
+        <span class="card-n" id="nDes">0</span>
+        <span class="card-s">aguardando embarque ou desembarque</span>
+      </button>
+    </section>
+
+    <div class="meterwrap">
+      <div class="meter" id="meter" role="img" aria-label="Distribuição do backlog por tempo de piso">
+        <i class="m-crit" style="width:0%"></i>
+        <i class="m-warn" style="width:0%"></i>
+        <i class="m-ok" style="width:0%"></i>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--crit)"></i> Crítico</span>
+        <span><i style="background:var(--warn)"></i> Atenção</span>
+        <span><i style="background:var(--ok)"></i> No prazo</span>
+      </div>
+      <span class="top-sp"></span>
+      <button class="btn btn-sm" id="btnCopyAwb" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copiar AWBs
+      </button>
+      <button class="btn btn-sm" id="btnCopyTab" type="button">Copiar tabela</button>
+    </div>
+
+    <div class="tools">
+      <div class="tabs" role="tablist" aria-label="Listas do backlog">
+        <button class="tab" role="tab" data-tab="baixa" aria-selected="true">Dar baixa <b id="cBaixa">0</b></button>
+        <button class="tab" role="tab" data-tab="desembarque" aria-selected="false">Pendente desembarque <b id="cDes">0</b></button>
+        <button class="tab" role="tab" data-tab="chamado" aria-selected="false">Abrir chamado <b id="cCham">0</b></button>
+        <button class="tab" role="tab" data-tab="concluidas" aria-selected="false">Já concluídas <b id="cConc">0</b></button>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.2-4.2"/></svg>
+        <input type="search" id="q" placeholder="Buscar AWB, cliente ou status  ( / )" aria-label="Buscar">
+      </div>
+      <select class="sel" id="sortBy" aria-label="Ordenar por">
+        <option value="dias">Mais tempo no piso</option>
+        <option value="recente">Mais recente primeiro</option>
+        <option value="cliente">Cliente (A–Z)</option>
+        <option value="awb">Número da AWB</option>
+      </select>
+    </div>
+
+    <div class="board-head" aria-hidden="true">
+      <span>Dias no piso</span>
+      <span>Cliente / AWB</span>
+      <span>Entrada</span>
+      <span>Voo</span>
+      <span>Status</span>
+      <span>Ação</span>
+      <span></span>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <p class="note" id="footNote"></p>
+  </div>
+</main>
+
+<!-- ====================== MODAL: CLIENTES ====================== -->
+<div class="scrim" id="modalClientes" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ttlClientes">
+    <div class="modal-top">
+      <h2 id="ttlClientes">Clientes do TECAN</h2>
+      <button class="x" type="button" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:4px">
+        Só o que estiver nesta lista é considerado nosso — todo o resto do relatório é ignorado.
+        O CNPJ pode ter 8 dígitos (raiz, pega todas as filiais) ou 14 (uma filial só).
+      </p>
+
+      <div class="sub">Na rota e fora do cadastro</div>
+      <p style="font-size:13px;color:var(--ink-3);margin-bottom:10px">
+        Embarcadores que apareceram na rota mas não estão cadastrados. Se algum for cliente do TECAN, cadastre e a lista se refaz.
+      </p>
+      <div class="scrollx"><table class="grid" id="tblFora"><tbody></tbody></table></div>
+
+      <div class="sub">Cadastrados <span id="cCli" class="mono"></span></div>
+      <div class="fieldrow" style="grid-template-columns:2fr 1fr auto;align-items:end;gap:10px">
+        <div class="field"><label for="novoNome">Novo cliente</label><input id="novoNome" type="text" placeholder="RAZÃO SOCIAL"></div>
+        <div class="field"><label for="novoCnpj">CNPJ (8 ou 14)</label><input id="novoCnpj" type="text" inputmode="numeric" placeholder="00000000"></div>
+        <button class="btn btn-primary" id="btnAddCli" type="button">Adicionar</button>
+      </div>
+      <div class="scrollx"><table class="grid" id="tblCli"><tbody></tbody></table></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="btnResetCli" type="button">Restaurar lista padrão</button>
+      <button class="btn btn-primary" type="button" data-close>Pronto</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== MODAL: AJUSTES ====================== -->
+<div class="scrim" id="modalAjustes" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ttlAjustes">
+    <div class="modal-top">
+      <h2 id="ttlAjustes">Ajustes</h2>
+      <button class="x" type="button" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="sub">Rota</div>
+      <div class="fieldrow">
+        <div class="field"><label for="fOrigem">Origem</label><input id="fOrigem" type="text" maxlength="6" placeholder="MAO"></div>
+        <div class="field"><label for="fDestino">Destino</label><input id="fDestino" type="text" maxlength="6" placeholder="VCP"></div>
+      </div>
+      <label class="check" style="margin-top:-6px">
+        <input type="checkbox" id="fTodasRotas">
+        <span>Processar o relatório inteiro, sem filtrar rota</span>
+      </label>
+
+      <div class="sub">Tempo de piso</div>
+      <div class="fieldrow">
+        <div class="field">
+          <label for="fAtencao">Amarelo a partir de</label>
+          <input id="fAtencao" type="number" min="1" max="365">
+          <div class="tip">dias corridos no piso</div>
+        </div>
+        <div class="field">
+          <label for="fCritico">Vermelho acima de</label>
+          <input id="fCritico" type="number" min="2" max="365">
+          <div class="tip">dias corridos no piso</div>
+        </div>
+        <div class="field">
+          <label for="fBaseData">Contar a partir de</label>
+          <select id="fBaseData">
+            <option value="ExecutionDateTime">ExecutionDateTime (entrada no sistema)</option>
+            <option value="FltDt">FltDt (data do voo)</option>
+          </select>
+          <div class="tip">a contagem mais conservadora alerta antes</div>
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="fExcluirDes">
+        <span>Repetir as AWBs que ainda não chegaram dentro da lista de baixa
+        (por padrão elas ficam só na aba <b>Pendente desembarque</b>)</span>
+      </label>
+
+      <div class="sub">Status encontrados no relatório</div>
+      <p style="font-size:13px;color:var(--ink-3);margin-bottom:10px">
+        A leitura sai daqui. Diga o que cada status significa e as listas se refazem:
+        <b>no piso</b> entra no backlog de baixa, <b>não chegou</b> vai para a aba de desembarque,
+        <b>concluída</b> sai do backlog.
+      </p>
+      <div class="scrollx"><table class="grid" id="tblStatus"><tbody></tbody></table></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="btnResetCfg" type="button">Voltar ao padrão</button>
+      <button class="btn btn-primary" id="btnAplicar" type="button">Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<textarea id="pasteCatch" aria-hidden="true" tabindex="-1"
+  style="position:fixed;left:-9999px;top:0;width:10px;height:10px;opacity:0"></textarea>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+"use strict";
+/* ==========================================================================
+   Piso TECAN — leitura do relatório de backlog MAO -> VCP
+   Porte para o navegador da rotina que roda no Apps Script da planilha.
+   Tudo acontece localmente: o arquivo nunca sai do navegador.
+   ========================================================================== */
+
+/* ---------- 1. Cadastro padrão dos clientes do TECAN ---------------------- */
+const CLIENTES_PADRAO = [
+  { nome:'ACTUAL CARGO LTDA ME', cnpj:'04961504000129' },
+  { nome:'WT AMAZONIA LOGISTICA LTDA', cnpj:'25009450000176' },
+  { nome:'BRF SA', cnpj:'01838723000127' },
+  { nome:'MODERN TRANSPORTE AEREO DE CARGA SA', cnpj:'03887831000387' },
+  { nome:'VIKTORIA CARGAS E DESPACHOS LTDA', cnpj:'14187611000286' },
+  { nome:'DHL EXPRESS BRAZIL LTDA', cnpj:'58890252000113' },
+  { nome:'CARGOCENTER AGENCIA DE CARGAS LTDA', cnpj:'00702501000110' },
+  { nome:'NOVA SOLUCAO LOGISTICA TRANSPORTE LTDA', cnpj:'33805990000194',
+    apelidos:['NOVA SOLUCAO LOGISTICA E TRANSPORTE LTDA'] },
+  { nome:'M R CARGAS E ENCOMENDAS LTDA EPP', cnpj:'07348003000160' },
+  { nome:'LENOVO TECNOLOGIA BRASIL LIMITADA', cnpj:'07275920000161' },
+  { nome:'SUPERSONIC LOGISTICA E TRANSPORTES LTDA', cnpj:'47705660000131' },
+  { nome:'TELLESCOM INDUSTRIA E COMERCIO EM TELECOMUNICACAO SOCIEDADE UNIPESSOAL LTDA', cnpj:'10217017000310' },
+  { nome:'UNICARGO TRANSPORTES E CARGAS LTDA', cnpj:'03271852000101' },
+  { nome:'EMS SA', cnpj:'57507378000365' },
+  { nome:'DSV SOLUTIONS BRASIL SERVICOS DE LOGISTICA LTDA', cnpj:'02735565001629' },
+  { nome:'PRONTO CARGO DO BRASIL LTDA', cnpj:'13639824000158', apelidos:['PRONTO CARGO FARMA LTDA'] },
+  { nome:'EXTRA LOGISTICA E DISTRIBUICAO LTDA', cnpj:'02895964000170' },
+  { nome:'ALYA TRANSPORTES E LOGISTICA LTDA', cnpj:'32818709000195' },
+  { nome:'UNIDOCKS ASSESSORIA E LOGISTICA DE MATERIAIS LTDA', cnpj:'00233065000187' },
+  { nome:'IBL TRANSPORTES DE VALORES LTDA', cnpj:'26729300000108' },
+  { nome:'META CARGO SERVICOS E TRANSPORTE AEREOS LTDA EPP', cnpj:'68688274000159' },
+  { nome:'KM CARGO MULTIMODAL E LOGISTICA LTDA', cnpj:'05342379000301' },
+  { nome:'CARGO BRASIL EIRELI', cnpj:'03362521000187' },
+  { nome:'NAVEGAM PORTAIS PROVEDORES DE CONTEUDO E OUTROS SERVICOS DE INFORMACAO', cnpj:'33011601000159' },
+  { nome:'ZYXEL COMMUNICATIONS DO BRASIL LTDA', cnpj:'21163155000208' },
+  { nome:'FL BRASIL HOLDING LOGISTICA E TRANSPORTE LTDA', cnpj:'18233211000130' },
+  { nome:'IBL MATRIZ', cnpj:'03558055000100' },
+  { nome:'TRANSPORTADORA AMERICANA LTDA', cnpj:'43244631005470' }
+];
+
+const CFG_PADRAO = {
+  origem:'MAO',
+  destino:'VCP',
+  todasRotas:false,
+  diasAtencao:10,
+  diasCritico:20,
+  baseData:'ExecutionDateTime',
+  juntarDesembarque:false,      // repetir as em trânsito dentro da lista de baixa
+  // Status que significam "resolvida": saem do backlog.
+  statusConcluidos:['Entregue','Entrega Realizada','Carga Entregue','Baixado',
+                    'Baixa Realizada','Concluido','Finalizado'],
+  // Status em que a carga ainda não está no piso de VCP.
+  statusTransito:['Pendente Desembarque','Pendente Embarque'],
+  // Status de exceção: continuam no backlog, mas pedem olho.
+  statusAlerta:['Missing Cargo','Discrepancia Criada','Discrepância Criada'],
+  valorRetira:'RETIRA',
+  valorEntrega:'ENTREGA'
+};
+
+const SUFIXOS = ['LTDA','LIMITADA','ME','EPP','MEI','EIRELI','SA','S A','CIA','SS',
+                 'EM RECUPERACAO JUDICIAL','FILIAL','MATRIZ'];
+
+/* Colunas do relatório: nome do cabeçalho, sinônimos e a posição de origem
+   (letra da coluna no relatório da Azul), usada quando o cabeçalho não bate. */
+const COLUNAS = {
+  prefixo:  { nomes:['AWBPrefix','AWB Prefix','Prefixo'], letra:'A', req:true, pos:true, rotulo:'prefixo da AWB' },
+  numero:   { nomes:['AWBNumber','AWB Number','AWB','Numero AWB'], letra:'B', req:true, pos:true, rotulo:'número da AWB' },
+  origem:   { nomes:['OriginCode','Origin','Origem'], letra:'C', req:true, pos:true, rotulo:'origem' },
+  destino:  { nomes:['DestinationCode','Destination','Destino'], letra:'D', req:true, pos:true, rotulo:'destino' },
+  execucao: { nomes:['ExecutionDateTime','Execution Date','Data Execucao'], letra:'E', req:false, pos:true, rotulo:'data de execução' },
+  voo:      { nomes:['FltDt','Flight Date','Data Voo'], letra:'I', req:false, pos:true, rotulo:'data do voo' },
+  status:   { nomes:['StatusDescription','Status Description','Status'], letra:'L', req:true, pos:true, rotulo:'status' },
+  cliente:  { nomes:['BillTo','Bill To','Cliente'], letra:'P', req:true, pos:true, rotulo:'cliente (BillTo)' },
+  tipo:     { nomes:['DeliveryRequest','Delivery Request','Tipo'], letra:'W', req:true, pos:true, rotulo:'tipo de entrega' },
+  // Opcionais: enriquecem a tela quando existem, e somem sem quebrar nada.
+  pecas:    { nomes:['No of Pieces','Pieces'], letra:'M', req:false, pos:false, rotulo:'peças na linha' },
+  pecasAwb: { nomes:['PiecesCount'], letra:'F', req:false, pos:false, rotulo:'peças da AWB' },
+  peso:     { nomes:['GrossWt','Gross Weight','Peso'], letra:'X', req:false, pos:false, rotulo:'peso' },
+  numVoo:   { nomes:['FltNo','Flight Number','Voo'], letra:'H', req:false, pos:false, rotulo:'número do voo' },
+  sla:      { nomes:['ApproxSLA','SLA'], letra:'O', req:false, pos:false, rotulo:'SLA' },
+  destinatario:{ nomes:['Consignee','Destinatario'], letra:'S', req:false, pos:false, rotulo:'destinatário' },
+  produto:  { nomes:['ProductType','Product'], letra:'Q', req:false, pos:false, rotulo:'produto' }
+};
+
+/* ---------- 2. Estado + persistência ------------------------------------- */
+const CHAVE = 'piso-tecan:v1';
+let CFG = Object.assign({}, CFG_PADRAO);
+let CLIENTES = CLIENTES_PADRAO.slice();
+
+const STATE = {
+  fonte:null,       // {nome, linhas, matriz, linhaCab, cabecalho}
+  cols:null,
+  avisos:[],
+  itens:[],
+  outros:new Map(),
+  statusVistos:new Map(),
+  foraRota:0,
+  tab:'baixa',
+  sev:null,
+  q:'',
+  ordem:'dias',
+  demo:false
+};
+
+function carregarPrefs(){
+  try{
+    const cru = localStorage.getItem(CHAVE);
+    if(!cru) return;
+    const o = JSON.parse(cru);
+    if(o && o.cfg) CFG = Object.assign({}, CFG_PADRAO, o.cfg);
+    if(o && Array.isArray(o.clientes) && o.clientes.length) CLIENTES = o.clientes;
+  }catch(e){ /* navegador sem storage: segue com o padrão */ }
+}
+function salvarPrefs(){
+  try{ localStorage.setItem(CHAVE, JSON.stringify({ cfg:CFG, clientes:CLIENTES })); }
+  catch(e){ /* sem storage: as escolhas valem só nesta sessão */ }
+}
+
+/* ---------- 3. Utilidades de texto --------------------------------------- */
+function norm(v){
+  if(v===null||v===undefined) return '';
+  return String(v)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toUpperCase()
+    .replace(/&/g,' E ')
+    .replace(/[^A-Z0-9]+/g,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+function digitos(v){
+  if(v===null||v===undefined||v==='') return '';
+  const s = (typeof v==='number') ? v.toFixed(0) : String(v);
+  return s.replace(/\D/g,'');
+}
+function semSufixo(n){
+  let s = n, mudou = true;
+  while(mudou){
+    mudou = false;
+    for(let i=0;i<SUFIXOS.length;i++){
+      const suf = ' ' + SUFIXOS[i];
+      if(s.length > suf.length && s.lastIndexOf(suf) === s.length - suf.length){
+        s = s.slice(0, s.length - suf.length).trim();
+        mudou = true;
+      }
+    }
+  }
+  return s;
+}
+function esc(v){
+  return String(v===null||v===undefined?'':v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+function letraParaIdx(l){
+  let n = 0;
+  const s = String(l).toUpperCase().replace(/[^A-Z]/g,'');
+  for(let i=0;i<s.length;i++) n = n*26 + (s.charCodeAt(i)-64);
+  return n-1;
+}
+function plural(n, um, muitos){ return n === 1 ? um : muitos; }
+
+/* ---------- 4. AWB, CNPJ e datas ----------------------------------------- */
+function separarAwb(prefixo, numero){
+  const p = String(prefixo===null||prefixo===undefined?'':prefixo).replace(/\D/g,'');
+  let n = (typeof numero==='number') ? numero.toFixed(0) : String(numero||'');
+  n = n.replace(/\D/g,'');
+  if(n.length && n.length < 8) n = n.padStart(8,'0');
+  return { prefixo:p, numero:n, completa: p ? p+'-'+n : n };
+}
+
+function separarDocNome(valor){
+  const s = String(valor===null||valor===undefined?'':valor).trim();
+  if(!s || s === '-') return null;
+  const m = s.match(/^(\d{11}|\d{14})\s*-\s*(.*)$/);
+  if(m){
+    const doc = m[1];
+    return { doc:doc, nome:m[2].trim(), raiz: doc.length===14 ? doc.slice(0,8) : '' };
+  }
+  return { doc:'', nome:s, raiz:'' };
+}
+
+function comoData(v){
+  if(v===null||v===undefined||v==='') return null;
+  if(v instanceof Date && !isNaN(v.getTime())){
+    return new Date(v.getFullYear(), v.getMonth(), v.getDate());
+  }
+  if(typeof v === 'number' && isFinite(v)){
+    if(v >= 19000101 && v <= 21001231){          // aaaammdd
+      const a = Math.floor(v/10000), m = Math.floor((v%10000)/100), d = v%100;
+      if(m>=1 && m<=12 && d>=1 && d<=31) return new Date(a, m-1, d);
+    }
+    if(v > 0 && v < 100000){                      // serial do Excel
+      const ms = Math.round((v - 25569) * 86400000);
+      const d = new Date(ms);
+      if(!isNaN(d.getTime())) return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    }
+    return null;
+  }
+  const s = String(v).trim();
+  if(!s) return null;
+  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);   // dd/mm/aaaa
+  if(m){
+    let a = parseInt(m[3],10);
+    if(a < 100) a += 2000;
+    return new Date(a, parseInt(m[2],10)-1, parseInt(m[1],10));
+  }
+  m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);          // aaaa-mm-dd
+  if(m) return new Date(parseInt(m[1],10), parseInt(m[2],10)-1, parseInt(m[3],10));
+  const t = Date.parse(s);
+  if(!isNaN(t)){
+    const d = new Date(t);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  return null;
+}
+function fmtData(d){
+  if(!d) return '';
+  const dd = ('0'+d.getDate()).slice(-2);
+  const mm = ('0'+(d.getMonth()+1)).slice(-2);
+  return dd+'/'+mm+'/'+d.getFullYear();
+}
+function diasDesde(d, hoje){
+  if(!d) return null;
+  const fim = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  return Math.round((fim.getTime() - d.getTime()) / 86400000);
+}
+function faixa(dias){
+  if(dias === null || dias === undefined) return 'semdata';
+  if(dias > CFG.diasCritico) return 'critico';
+  if(dias >= CFG.diasAtencao) return 'atencao';
+  return 'normal';
+}
+const TOM = { critico:'crit', atencao:'warn', normal:'ok', semdata:'mute' };
+
+/* ---------- 5. Índice dos clientes --------------------------------------- */
+function montarIndice(lista){
+  const idx = { porCnpj:new Map(), porRaiz:new Map(), porNome:new Map(),
+                porBase:new Map(), conteudo:[], total:0 };
+  lista.forEach(function(c){
+    if(!c) return;
+    const nome = String(c.nome||'').trim();
+    const doc = digitos(c.cnpj);
+    if(!nome) return;
+    const reg = { nome:nome, cnpj:doc };
+    idx.total++;
+    if(doc.length === 14){
+      idx.porCnpj.set(doc, reg);
+      if(!idx.porRaiz.has(doc.slice(0,8))) idx.porRaiz.set(doc.slice(0,8), reg);
+    }else if(doc.length === 8){
+      idx.porRaiz.set(doc, reg);
+    }
+    [nome].concat(c.apelidos||[]).forEach(function(v){
+      const n = norm(v);
+      if(!n) return;
+      if(!idx.porNome.has(n)) idx.porNome.set(n, reg);
+      const base = semSufixo(n);
+      if(!base) return;
+      if(!idx.porBase.has(base)) idx.porBase.set(base, reg);
+      if(base.length >= 5) idx.conteudo.push({ chave:base, reg:reg });
+    });
+  });
+  idx.conteudo.sort(function(a,b){ return b.chave.length - a.chave.length; });
+  return idx;
+}
+
+function acharCliente(campo, idx){
+  if(campo.doc && campo.doc.length === 14){
+    const porDoc = idx.porCnpj.get(campo.doc);
+    if(porDoc) return porDoc;
+    const porRaiz = idx.porRaiz.get(campo.raiz);
+    if(porRaiz) return porRaiz;
+  }
+  const nome = norm(campo.nome);
+  if(!nome) return null;
+  const exato = idx.porNome.get(nome);
+  if(exato) return exato;
+  const base = semSufixo(nome);
+  const semSuf = idx.porBase.get(base);
+  if(semSuf) return semSuf;
+  if(base){
+    for(let i=0;i<idx.conteudo.length;i++){
+      const chave = idx.conteudo[i].chave;
+      if(base === chave) return idx.conteudo[i].reg;
+      if(base.indexOf(chave+' ') === 0 ||
+         base.indexOf(' '+chave+' ') >= 0 ||
+         (base.length > chave.length &&
+          base.lastIndexOf(' '+chave) === base.length - chave.length - 1)){
+        return idx.conteudo[i].reg;
+      }
+    }
+  }
+  return null;
+}
+
+/* ---------- 6. Leitura do arquivo ---------------------------------------- */
+function detectarDelimitador(txt){
+  const linha = txt.split(/\r?\n/).find(function(l){ return l.trim() !== ''; }) || '';
+  const cand = ['\t',';',',','|'];
+  let melhor = '\t', max = 0;
+  cand.forEach(function(d){
+    const n = linha.split(d).length - 1;
+    if(n > max){ max = n; melhor = d; }
+  });
+  return max === 0 ? '\t' : melhor;
+}
+
+function parseDelimitado(txt, delim){
+  const d = delim || detectarDelimitador(txt);
+  const linhas = [];
+  let campo = '', linha = [], aspas = false;
+  for(let i=0;i<txt.length;i++){
+    const c = txt[i];
+    if(aspas){
+      if(c === '"'){
+        if(txt[i+1] === '"'){ campo += '"'; i++; }
+        else aspas = false;
+      }else campo += c;
+    }else if(c === '"'){
+      aspas = true;
+    }else if(c === d){
+      linha.push(campo); campo = '';
+    }else if(c === '\n'){
+      linha.push(campo); linhas.push(linha); linha = []; campo = '';
+    }else if(c === '\r'){
+      /* ignora */
+    }else campo += c;
+  }
+  if(campo !== '' || linha.length){ linha.push(campo); linhas.push(linha); }
+  return linhas.filter(function(l){
+    return l.some(function(v){ return String(v).trim() !== ''; });
+  });
+}
+
+function parseTabelaHtml(html){
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const tabela = doc.querySelector('table');
+  if(!tabela) return null;
+  const linhas = [];
+  tabela.querySelectorAll('tr').forEach(function(tr){
+    const cels = [];
+    tr.querySelectorAll('th,td').forEach(function(td){
+      cels.push(td.textContent.replace(/ /g,' ').trim());
+    });
+    if(cels.some(function(v){ return v !== ''; })) linhas.push(cels);
+  });
+  return linhas.length ? linhas : null;
+}
+
+function lerPlanilha(buffer){
+  if(typeof XLSX === 'undefined'){
+    throw new Error('A biblioteca de leitura de planilhas não carregou. ' +
+      'Salve o relatório como .csv e tente de novo.');
+  }
+  const wb = XLSX.read(buffer, { type:'array', cellDates:true });
+  let melhor = null;
+  wb.SheetNames.forEach(function(nome){
+    const m = XLSX.utils.sheet_to_json(wb.Sheets[nome], { header:1, raw:true, defval:'' });
+    if(!melhor || m.length > melhor.matriz.length) melhor = { aba:nome, matriz:m };
+  });
+  if(!melhor) throw new Error('A planilha não tem nenhuma aba com dados.');
+  return melhor.matriz;
+}
+
+/* ---------- 7. Cabeçalho e colunas --------------------------------------- */
+function acharLinhaCabecalho(matriz){
+  const alvos = [];
+  Object.keys(COLUNAS).forEach(function(k){
+    COLUNAS[k].nomes.forEach(function(n){ alvos.push(norm(n)); });
+  });
+  let melhor = 0, pontos = -1;
+  const lim = Math.min(matriz.length, 30);
+  for(let i=0;i<lim;i++){
+    const linha = (matriz[i]||[]).map(norm);
+    let p = 0;
+    linha.forEach(function(c){ if(c && alvos.indexOf(c) >= 0) p++; });
+    if(p > pontos){ pontos = p; melhor = i; }
+  }
+  return { linha:melhor, pontos:pontos };
+}
+
+function resolverColunas(cabecalho){
+  const n = cabecalho.map(norm);
+  const cols = {}, avisos = [], faltando = [];
+  Object.keys(COLUNAS).forEach(function(k){
+    const def = COLUNAS[k];
+    let idx = -1;
+    for(let i=0;i<def.nomes.length && idx<0;i++) idx = n.indexOf(norm(def.nomes[i]));
+    if(idx < 0){                                   // procura por conteúdo
+      const alvo = norm(def.nomes[0]);
+      for(let i=0;i<n.length && idx<0;i++){
+        if(n[i] && (n[i].indexOf(alvo) >= 0 || alvo.indexOf(n[i]) === 0 && n[i].length > 4)) idx = i;
+      }
+    }
+    if(idx < 0 && def.pos){                        // por fim, pela posição original
+      const pos = letraParaIdx(def.letra);
+      if(pos < cabecalho.length){
+        idx = pos;
+        avisos.push('A coluna de ' + def.rotulo + ' ("' + def.nomes[0] +
+          '") não apareceu no cabeçalho; usei a coluna ' + def.letra + ' pela posição.');
+      }
+    }
+    if(idx < 0 && def.req) faltando.push(def.nomes[0] + ' (' + def.rotulo + ')');
+    cols[k] = idx;
+  });
+  return { cols:cols, avisos:avisos, faltando:faltando };
+}
+
+/* ---------- 8. Processamento --------------------------------------------- */
+function naLista(status, lista){
+  const s = norm(status);
+  if(!s) return false;
+  return lista.some(function(x){ return norm(x) === s; });
+}
+function statusConcluido(status){ return naLista(status, CFG.statusConcluidos); }
+function statusTransito(status){ return naLista(status, CFG.statusTransito); }
+function statusAlerta(status){ return naLista(status, CFG.statusAlerta); }
+
+/* Em que bucket o status coloca a carga. */
+function classeDe(status){
+  if(statusConcluido(status)) return 'concluido';
+  if(statusTransito(status)) return 'transito';
+  return 'piso';
+}
+function naRota(o, d){
+  if(CFG.todasRotas) return true;
+  return norm(o) === norm(CFG.origem) && norm(d) === norm(CFG.destino);
+}
+
+function processar(){
+  if(!STATE.fonte) return;
+  const m = STATE.fonte.matriz;
+  const c = STATE.cols;
+  const idx = montarIndice(CLIENTES);
+  const hoje = new Date();
+  const colData = CFG.baseData === 'FltDt' ? c.voo : c.execucao;
+  const num = function(v){ const n = parseFloat(String(v).replace(',','.')); return isFinite(n) ? n : 0; };
+  const txt = function(v){ return String(v===null||v===undefined?'':v).trim(); };
+
+  const grupos = new Map();
+  STATE.outros = new Map();
+  STATE.statusVistos = new Map();
+  STATE.foraRota = 0;
+  STATE.linhasNossas = 0;
+
+  for(let i = STATE.fonte.linhaCab + 1; i < m.length; i++){
+    const linha = m[i] || [];
+    if(!linha.some(function(v){ return txt(v) !== ''; })) continue;
+
+    if(!naRota(linha[c.origem], linha[c.destino])){ STATE.foraRota++; continue; }
+
+    const campo = separarDocNome(linha[c.cliente]);
+    const hit = campo ? acharCliente(campo, idx) : null;
+
+    const stTxt = txt(c.status >= 0 ? linha[c.status] : '') || '(vazio)';
+    const vis = STATE.statusVistos.get(stTxt);
+    if(vis){ vis.total++; if(hit) vis.nossos++; }
+    else STATE.statusVistos.set(stTxt, { total:1, nossos:hit?1:0 });
+
+    if(!hit){
+      if(campo){
+        const chave = campo.raiz || ('NOME:'+norm(campo.nome));
+        const g = STATE.outros.get(chave);
+        if(g){ g.linhas++; if(campo.nome.length < g.nome.length) g.nome = campo.nome; }
+        else STATE.outros.set(chave, { nome:campo.nome, raiz:campo.raiz || '', linhas:1 });
+      }
+      continue;
+    }
+    STATE.linhasNossas++;
+
+    // O relatório vem no nível da peça: a mesma AWB pode voltar em várias
+    // linhas, às vezes com status diferentes (entrega parcial). Agrupamos por
+    // AWB e ficamos com a face mais pendente dela.
+    const awb = separarAwb(linha[c.prefixo], linha[c.numero]);
+    const status = txt(c.status >= 0 ? linha[c.status] : '');
+    const classe = classeDe(status);
+    const pecas = c.pecas >= 0 ? num(linha[c.pecas]) : 0;
+    const dRef = colData >= 0 ? comoData(linha[colData]) : null;
+
+    let g = grupos.get(awb.completa);
+    if(!g){
+      g = {
+        prefixo:awb.prefixo, numero:awb.numero, completa:awb.completa,
+        cliente:hit.nome, nomeRelatorio:campo.nome, doc:campo.doc,
+        linhas:0, pecasPiso:0, pecasTotal:0, pecasSoma:0, pesoPiso:0, pesoTotal:0,
+        dRef:null, dExec:null, dVoo:null,
+        status:'', tipo:'', classe:'concluido', alerta:false,
+        temPendente:false, temConcluida:false, raw:linha, rawIdx:i
+      };
+      grupos.set(awb.completa, g);
+    }
+    const peso = c.peso >= 0 ? num(linha[c.peso]) : 0;
+    g.linhas++;
+    g.pecasSoma += pecas;
+    g.pesoTotal += peso;
+    if(c.pecasAwb >= 0) g.pecasTotal = Math.max(g.pecasTotal, num(linha[c.pecasAwb]));
+    if(classe === 'concluido'){ g.temConcluida = true; }
+    else { g.temPendente = true; g.pecasPiso += pecas; g.pesoPiso += peso; }
+    if(statusAlerta(status)) g.alerta = true;
+
+    const dExec = c.execucao >= 0 ? comoData(linha[c.execucao]) : null;
+    const dVoo = c.voo >= 0 ? comoData(linha[c.voo]) : null;
+    if(dExec && (!g.dExec || dExec < g.dExec)) g.dExec = dExec;
+    if(dVoo && (!g.dVoo || dVoo < g.dVoo)) g.dVoo = dVoo;
+
+    // a linha que manda é a mais pendente e mais antiga
+    const mandava = g.status ? classeDe(g.status) : 'concluido';
+    const ordem = { piso:3, transito:2, concluido:1 };
+    const melhor = !g.status || ordem[classe] > ordem[mandava] ||
+                   (ordem[classe] === ordem[mandava] && dRef && g.dRef && dRef < g.dRef);
+    if(melhor){
+      g.status = status; g.classe = classe; g.raw = linha; g.rawIdx = i;
+      g.tipo = txt(c.tipo >= 0 ? linha[c.tipo] : '');
+      g.dRef = dRef;
+    }
+    if(dRef && (!g.dRef || dRef < g.dRef)) g.dRef = dRef;
+  }
+
+  STATE.itens = Array.from(grupos.values()).map(function(g){
+    if(!g.pecasTotal) g.pecasTotal = g.pecasSoma;
+    g.parcial = g.temPendente && g.temConcluida;
+    g.pendDes = g.classe === 'transito';
+    g.concluido = g.classe === 'concluido';
+    g.dias = diasDesde(g.dRef, hoje);
+    g.sev = faixa(g.dias);
+    const t = norm(g.tipo);
+    if(t === norm(CFG.valorEntrega)) g.situacao = 'chamado';
+    else if(g.concluido) g.situacao = 'entregue';
+    else if(g.classe === 'transito') g.situacao = 'transito';
+    else if(t === norm(CFG.valorRetira)) g.situacao = 'baixa';
+    else g.situacao = 'tipond';
+    return g;
+  });
+
+  render();
+}
+
+/* Listas de cada aba. */
+function listaDe(tab){
+  const it = STATE.itens;
+  if(tab === 'desembarque') return it.filter(function(x){ return x.situacao === 'transito'; });
+  if(tab === 'chamado') return it.filter(function(x){ return x.situacao === 'chamado'; });
+  if(tab === 'concluidas') return it.filter(function(x){ return x.situacao === 'entregue'; });
+  return it.filter(function(x){
+    if(x.situacao === 'baixa' || x.situacao === 'tipond') return true;
+    return CFG.juntarDesembarque && x.situacao === 'transito';
+  });
+}
+
+function ordenar(lista){
+  const ord = STATE.ordem;
+  return lista.slice().sort(function(a,b){
+    if(ord === 'cliente'){
+      if(a.cliente !== b.cliente) return a.cliente.localeCompare(b.cliente);
+      return (b.dias||-1) - (a.dias||-1);
+    }
+    if(ord === 'awb') return String(a.completa).localeCompare(String(b.completa));
+    const da = (a.dias===null||a.dias===undefined) ? -1 : a.dias;
+    const db = (b.dias===null||b.dias===undefined) ? -1 : b.dias;
+    if(ord === 'recente'){
+      if(da !== db) return da - db;
+    }else{
+      if(da !== db) return db - da;
+    }
+    return String(a.cliente).localeCompare(String(b.cliente));
+  });
+}
+
+function filtrar(lista){
+  let out = lista;
+  if(STATE.sev && STATE.tab === 'baixa'){
+    out = out.filter(function(x){ return x.sev === STATE.sev; });
+  }
+  const q = norm(STATE.q);
+  if(q){
+    const num = digitos(STATE.q);
+    out = out.filter(function(x){
+      if(norm(x.cliente).indexOf(q) >= 0) return true;
+      if(norm(x.status).indexOf(q) >= 0) return true;
+      if(norm(x.nomeRelatorio).indexOf(q) >= 0) return true;
+      if(norm(acaoDe(x).txt).indexOf(q) >= 0) return true;
+      if(num && (String(x.numero).indexOf(num) >= 0 ||
+                 String(x.prefixo + x.numero).indexOf(num) >= 0)) return true;
+      return false;
+    });
+  }
+  return out;
+}
+
+/* ---------- 9. Render ----------------------------------------------------- */
+const $ = function(s){ return document.querySelector(s); };
+const $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+function render(){
+  const baixa = listaDe('baixa');
+  const desemb = listaDe('desembarque');
+  const cham = listaDe('chamado');
+  const conc = listaDe('concluidas');
+
+  const crit = baixa.filter(function(x){ return x.sev === 'critico'; }).length;
+  const aten = baixa.filter(function(x){ return x.sev === 'atencao'; }).length;
+  const okn  = baixa.filter(function(x){ return x.sev === 'normal'; }).length;
+  const semd = baixa.filter(function(x){ return x.sev === 'semdata'; }).length;
+
+  $('#nCrit').textContent = crit;
+  $('#nWarn').textContent = aten;
+  $('#nOk').textContent = okn + semd;
+  $('#nDes').textContent = desemb.length;
+  $('#sCrit').textContent = 'mais de ' + CFG.diasCritico + ' dias no piso';
+  $('#sWarn').textContent = CFG.diasAtencao + ' a ' + CFG.diasCritico + ' dias no piso';
+  $('#sOk').textContent = 'menos de ' + CFG.diasAtencao + ' dias' +
+    (semd ? ' · inclui ' + semd + ' sem data' : '');
+
+  $('#cBaixa').textContent = baixa.length;
+  $('#cDes').textContent = desemb.length;
+  $('#cCham').textContent = cham.length;
+  $('#cConc').textContent = conc.length;
+
+  const tot = Math.max(1, crit + aten + okn + semd);
+  const barras = $$('#meter i');
+  barras[0].style.width = (crit/tot*100) + '%';
+  barras[1].style.width = (aten/tot*100) + '%';
+  barras[2].style.width = ((okn+semd)/tot*100) + '%';
+
+  $$('.card').forEach(function(b){
+    b.setAttribute('aria-pressed', String(STATE.sev === b.dataset.sev ||
+      (b.dataset.sev === 'desembarque' && STATE.tab === 'desembarque')));
+  });
+  $$('.tab').forEach(function(t){
+    t.setAttribute('aria-selected', String(t.dataset.tab === STATE.tab));
+  });
+
+  const lista = filtrar(ordenar(listaDe(STATE.tab)));
+  desenharQuadro(lista);
+  desenharRodape(baixa, cham);
+
+  const badge = $('#routeBadge');
+  badge.innerHTML = CFG.todasRotas
+    ? 'TODAS AS ROTAS'
+    : esc(CFG.origem) + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg> ' + esc(CFG.destino);
+}
+
+const VAZIO = {
+  baixa:   ['Piso limpo','Nenhuma AWB dos clientes cadastrados está esperando baixa nesta rota.'],
+  desembarque:['Tudo desembarcado','Nenhuma AWB dos clientes cadastrados está aguardando embarque ou desembarque.'],
+  chamado: ['Nenhum chamado a abrir','Nenhuma AWB dos nossos clientes veio marcada como ENTREGA. Nada a corrigir no sistema.'],
+  concluidas:['Nenhuma concluída no período','Nenhuma AWB dos clientes cadastrados aparece com status de já resolvida.']
+};
+
+/* A ação que o operador tem de tomar com esta AWB. */
+function acaoDe(x){
+  if(x.situacao === 'chamado') return { txt:'Abrir chamado', cls:'acao-chamado' };
+  if(x.situacao === 'transito') return { txt:'Desembarcar', cls:'acao-desemb' };
+  if(x.situacao === 'baixa') return { txt:'Baixar', cls:'acao-baixar' };
+  if(x.situacao === 'entregue') return { txt:'Nada a fazer', cls:'acao-nada' };
+  return { txt:'Conferir tipo', cls:'acao-conferir' };
+}
+
+const ICONE_COPIA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const ICONE_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+
+function desenharQuadro(lista){
+  const board = $('#board');
+  if(!lista.length){
+    const filtrando = STATE.q || STATE.sev;
+    const txt = filtrando
+      ? ['Nada encontrado','Nenhuma AWB desta lista bate com o filtro atual.']
+      : VAZIO[STATE.tab];
+    board.innerHTML =
+      '<div class="empty">' +
+        '<div class="ok-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
+        '<b>' + esc(txt[0]) + '</b><span>' +
+        esc(txt[1]) + '</span></div>';
+    return;
+  }
+
+  const maxDias = lista.reduce(function(a,x){
+    return (x.dias === null || x.dias === undefined) ? a : Math.max(a, x.dias);
+  }, 0);
+  const limite = Math.max(CFG.diasCritico, maxDias, 1);
+  board.innerHTML = lista.map(function(x){
+    const tom = STATE.tab === 'concluidas' ? 'mute'
+              : (STATE.tab === 'desembarque' && x.situacao !== 'baixa' ? 'info' : TOM[x.sev]);
+    const pct = x.dias === null || x.dias === undefined
+      ? 0 : Math.max(4, Math.min(100, (x.dias/limite)*100));
+    const dias = (x.dias === null || x.dias === undefined)
+      ? '<span class="days-na">sem data</span>'
+      : '<span class="days-n">' + x.dias + '<small>' + plural(x.dias,'dia','dias') + '</small></span>' +
+        '<span class="days-bar"><i style="width:' + pct.toFixed(0) + '%"></i></span>';
+
+    const chips = [];
+    if(x.status){
+      const cls = x.alerta ? ' chip-crit' : (x.situacao === 'transito' ? ' chip-info'
+                : (x.situacao === 'entregue' ? ' chip-ok' : ''));
+      chips.push('<span class="chip' + cls + '">' + esc(x.status) + '</span>');
+    }
+    if(x.parcial) chips.push('<span class="chip chip-warn">entrega parcial</span>');
+    if(x.situacao === 'tipond') chips.push('<span class="chip chip-warn">tipo “' + esc(x.tipo || 'vazio') + '”</span>');
+
+    const ac = acaoDe(x);
+    const rotulo = esc(x.cliente) + ', AWB ' + esc(x.completa) + ', ' +
+      (x.dias === null || x.dias === undefined ? 'sem data de entrada' : x.dias + ' ' + plural(x.dias,'dia','dias') + ' no piso') +
+      ', ação: ' + ac.txt;
+
+    const noPiso = x.situacao !== 'entregue';
+    const pecas = noPiso ? (x.pecasPiso || x.pecasTotal) : x.pecasTotal;
+    const peso = noPiso ? (x.pesoPiso || x.pesoTotal) : x.pesoTotal;
+    const extra = [];
+    if(pecas){
+      extra.push(x.parcial && noPiso
+        ? pecas + ' de ' + x.pecasTotal + ' peças'
+        : pecas + ' ' + plural(pecas,'peça','peças'));
+    }
+    if(peso) extra.push(peso.toFixed(1).replace('.',',') + ' kg');
+
+    return '' +
+    '<article class="awb-row" data-tone="' + tom + '" data-awb="' + esc(x.completa) + '" aria-label="' + rotulo + '">' +
+      '<div class="awb-main">' +
+        '<div class="days">' + dias + '</div>' +
+        '<div class="ident">' +
+          '<div class="cli-nome" title="' + esc(x.nomeRelatorio || x.cliente) + '">' + esc(x.cliente) + '</div>' +
+          '<div class="awb-no">' +
+            '<span class="awb-lbl">AWB</span>' +
+            '<span class="awb-pre">' + esc(x.prefixo ? x.prefixo + '-' : '') + '</span>' +
+            '<b>' + esc(x.numero || '—') + '</b>' +
+            '<button class="copy-awb" type="button" data-copy="' + esc(x.numero) + '" ' +
+              'title="Copiar ' + esc(x.numero) + '" aria-label="Copiar o número da AWB ' + esc(x.numero) + '">' +
+              ICONE_COPIA + '</button>' +
+            (extra.length ? '<span class="awb-extra">' + esc(extra.join(' · ')) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="dt dt-a"><small>Entrada</small>' +
+          (x.dExec ? esc(fmtData(x.dExec)) : '<span class="none">—</span>') + '</div>' +
+        '<div class="dt dt-b"><small>Voo</small>' +
+          (x.dVoo ? esc(fmtData(x.dVoo)) : '<span class="none">—</span>') + '</div>' +
+        '<div class="chips">' + chips.join('') + '</div>' +
+        '<div class="acao-cel"><span class="acao ' + ac.cls + '"><i></i>' + esc(ac.txt) + '</span></div>' +
+        '<div class="row-act">' +
+          '<button class="row-toggle" type="button" aria-expanded="false" aria-label="Detalhes da AWB ' + esc(x.completa) + '">detalhes' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+
+function detalheHtml(it){
+  const cab = (STATE.fonte && STATE.fonte.cabecalho) || [];
+  const partes = [];
+  for(let i=0;i<cab.length;i++){
+    const rot = String(cab[i]===null||cab[i]===undefined?'':cab[i]).trim();
+    if(!rot) continue;
+    let v = it.raw[i];
+    if(v instanceof Date) v = fmtData(v);
+    v = String(v===null||v===undefined?'':v).trim();
+    if(v === '') continue;
+    if(i === COLIDX.numero) v = it.numero;
+    if(i === COLIDX.prefixo) v = it.prefixo;
+    partes.push('<div><dt>' + esc(rot) + '</dt><dd>' + esc(v) + '</dd></div>');
+  }
+  const nota = it.linhas > 1
+    ? '<p class="detail-nota">Esta AWB ocupa <b>' + it.linhas + '</b> linhas do relatório' +
+      (it.parcial
+        ? ': <b>' + it.pecasPiso + '</b> ' + plural(it.pecasPiso,'peça','peças') + ' ainda no piso de <b>' +
+          it.pecasTotal + '</b>, o resto já saiu'
+        : ' (o relatório vem no nível da peça)') +
+      '. Os campos abaixo são os da linha mais pendente.</p>'
+    : '';
+  return '<div class="row-detail">' + nota + '<dl class="kv">' +
+    (partes.length ? partes.join('') : '<div><dt>Linha</dt><dd>sem dados adicionais</dd></div>') +
+    '</dl></div>';
+}
+let COLIDX = {};
+
+function desenharRodape(baixa, cham){
+  const tipoND = STATE.itens.filter(function(x){ return x.situacao === 'tipond'; }).length;
+  const parciais = STATE.itens.filter(function(x){ return x.parcial; }).length;
+  const linhas = STATE.fonte ? STATE.fonte.linhas : 0;
+  const partes = [];
+  partes.push('<b>' + STATE.itens.length + '</b> ' + plural(STATE.itens.length,'AWB','AWBs') +
+              ' dos clientes cadastrados, ' + plural(STATE.itens.length,'reunida','reunidas') +
+              ' a partir de <b>' + (STATE.linhasNossas || 0) + '</b> ' +
+              plural(STATE.linhasNossas || 0,'linha','linhas') + ' — o relatório vem no nível da peça — ' +
+              'em <b>' + linhas + '</b> ' + plural(linhas,'linha lida','linhas lidas') + '.');
+  if(parciais) partes.push('<b>' + parciais + '</b> com <b>entrega parcial</b>: parte das peças já saiu, parte continua no piso.');
+  if(STATE.foraRota) partes.push(STATE.foraRota + ' ' + plural(STATE.foraRota,'linha','linhas') + ' fora da rota.');
+  if(STATE.outros.size) partes.push(STATE.outros.size + ' ' + plural(STATE.outros.size,'embarcador','embarcadores') +
+    ' na rota fora do cadastro (veja em <b>Clientes</b>).');
+  if(cham.length) partes.push('<b>' + cham.length + '</b> ' + plural(cham.length,'AWB veio','AWBs vieram') +
+    ' como ENTREGA — o TECAN não faz entrega, então isso é erro de cadastro no sistema.');
+  if(tipoND) partes.push(tipoND + ' com tipo de entrega não reconhecido.');
+  partes.push('Tempo de piso contado de <b>' + esc(CFG.baseData) + '</b> até hoje.');
+  if(STATE.avisos.length) partes.push('<span style="color:var(--warn)">' + STATE.avisos.map(esc).join(' ') + '</span>');
+  if(STATE.demo) partes.push('<span style="color:var(--warn)">Você está vendo <b>dados de exemplo</b>, gerados aqui na página só para demonstrar o funcionamento.</span>');
+  $('#footNote').innerHTML = partes.join(' ');
+}
+
+/* ---------- 10. Carga dos dados ------------------------------------------ */
+function mostrarErro(titulo, detalhe){
+  const box = $('#loadError');
+  box.hidden = false;
+  box.innerHTML = '<div class="alert">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>' +
+    '<div><b>' + esc(titulo) + '</b>' + (detalhe ? '<span>' + detalhe + '</span>' : '') + '</div></div>';
+}
+function limparErro(){ const b = $('#loadError'); b.hidden = true; b.innerHTML = ''; }
+
+function usarMatriz(matriz, nomeArquivo, ehDemo){
+  limparErro();
+  if(!matriz || matriz.length < 2){
+    mostrarErro('Não achei linhas de dados nesse arquivo.',
+      'Confira se colou o relatório inteiro, com a linha de cabeçalho.');
+    return;
+  }
+  const det = acharLinhaCabecalho(matriz);
+  const cabecalho = matriz[det.linha] || [];
+  const res = resolverColunas(cabecalho);
+
+  if(res.faltando.length){
+    mostrarErro('Esse arquivo não parece o relatório de backlog.',
+      'Faltaram ' + plural(res.faltando.length,'a coluna','as colunas') + ' <code>' +
+      esc(res.faltando.join(', ')) + '</code>.<br>Cabeçalho lido: <code>' +
+      esc(cabecalho.slice(0,14).join(' | ')) + '</code>');
+    return;
+  }
+
+  STATE.fonte = {
+    nome:nomeArquivo, matriz:matriz, linhaCab:det.linha, cabecalho:cabecalho,
+    linhas: matriz.length - det.linha - 1
+  };
+  STATE.cols = res.cols;
+  STATE.avisos = res.avisos;
+  STATE.demo = !!ehDemo;
+  COLIDX = res.cols;
+
+  document.body.classList.add('has-data');
+  $('#fileName').textContent = nomeArquivo;
+  $('#fileMeta').textContent = STATE.fonte.linhas + ' ' + plural(STATE.fonte.linhas,'linha','linhas');
+  $('#refDate').textContent = 'Piso conferido em ' + fmtData(new Date());
+  STATE.sev = null;
+  STATE.tab = 'baixa';
+  $('#q').value = '';
+  STATE.q = '';
+  processar();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function lerArquivo(file){
+  if(!file) return;
+  limparErro();
+  const nome = file.name || 'relatório';
+  const ext = (nome.split('.').pop() || '').toLowerCase();
+  const leitor = new FileReader();
+  leitor.onerror = function(){ mostrarErro('Não consegui ler o arquivo.', 'Tente salvar de novo como .xlsx ou .csv.'); };
+  if(ext === 'csv' || ext === 'tsv' || ext === 'txt'){
+    leitor.onload = function(e){
+      try{ usarMatriz(parseDelimitado(String(e.target.result)), nome, false); }
+      catch(err){ mostrarErro('Não consegui interpretar esse arquivo de texto.', esc(err.message)); }
+    };
+    leitor.readAsText(file, 'utf-8');
+  }else{
+    leitor.onload = function(e){
+      try{ usarMatriz(lerPlanilha(new Uint8Array(e.target.result)), nome, false); }
+      catch(err){ mostrarErro('Não consegui abrir essa planilha.', esc(err.message)); }
+    };
+    leitor.readAsArrayBuffer(file);
+  }
+}
+
+/* ---------- 11. Área de transferência ------------------------------------ */
+function tratarColagem(e){
+  const dt = e.clipboardData;
+  if(!dt) return;
+  if(dt.files && dt.files.length){
+    e.preventDefault();
+    lerArquivo(dt.files[0]);
+    return;
+  }
+  const html = dt.getData('text/html');
+  const txt = dt.getData('text/plain');
+  if(!html && !txt) return;
+  e.preventDefault();
+  let matriz = null;
+  if(html) matriz = parseTabelaHtml(html);
+  if(!matriz && txt) matriz = parseDelimitado(txt);
+  if(matriz) usarMatriz(matriz, 'colado da planilha', false);
+  else mostrarErro('Não veio nada legível na colagem.', 'Selecione as células do relatório, copie e cole aqui.');
+}
+
+function copiar(texto, msg){
+  const feito = function(){ toast(msg); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(feito).catch(function(){ copiarFallback(texto, feito); });
+  }else copiarFallback(texto, feito);
+}
+function copiarFallback(texto, feito){
+  const ta = document.createElement('textarea');
+  ta.value = texto;
+  ta.setAttribute('readonly','');
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  if(ok) feito();
+  else toast('O navegador bloqueou a cópia. Selecione o texto na tela e use Ctrl+C.');
+}
+let toastT = null;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ el.classList.remove('on'); }, 2600);
+}
+
+/* ---------- 12. Modais ---------------------------------------------------- */
+let ultimoFoco = null;
+function abrir(sel){
+  ultimoFoco = document.activeElement;
+  const el = $(sel);
+  el.hidden = false;
+  const alvo = el.querySelector('input,select,button');
+  if(alvo) alvo.focus();
+}
+function fechar(el){
+  el.hidden = true;
+  if(ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
+}
+
+function pintarClientes(){
+  const usados = new Map();
+  STATE.itens.forEach(function(x){ usados.set(x.cliente, (usados.get(x.cliente)||0)+1); });
+
+  $('#cCli').textContent = '(' + CLIENTES.length + ')';
+  $('#tblCli tbody').innerHTML =
+    '<tr><th>Cliente</th><th>CNPJ</th><th style="text-align:right">AWBs</th><th></th></tr>' +
+    CLIENTES.slice().sort(function(a,b){
+      const ua = usados.get(a.nome)||0, ub = usados.get(b.nome)||0;
+      if(ua !== ub) return ub - ua;
+      return String(a.nome).localeCompare(String(b.nome));
+    }).map(function(c){
+      const n = usados.get(c.nome) || 0;
+      return '<tr>' +
+        '<td>' + esc(c.nome) + '</td>' +
+        '<td class="mono">' + esc(c.cnpj || '—') + '</td>' +
+        '<td class="num">' + (n ? '<b>'+n+'</b>' : '<span style="color:var(--ink-3)">0</span>') + '</td>' +
+        '<td style="text-align:right"><button class="btn btn-sm btn-ghost" type="button" data-del="' + esc(c.nome) + '">remover</button></td>' +
+      '</tr>';
+    }).join('');
+
+  const fora = Array.from(STATE.outros.values()).sort(function(a,b){ return b.linhas - a.linhas; }).slice(0,40);
+  $('#tblFora tbody').innerHTML = fora.length
+    ? '<tr><th>Embarcador no relatório</th><th>Raiz CNPJ</th><th style="text-align:right">Linhas</th><th></th></tr>' +
+      fora.map(function(g){
+        return '<tr>' +
+          '<td>' + esc(g.nome) + '</td>' +
+          '<td class="mono">' + esc(g.raiz || '—') + '</td>' +
+          '<td class="num">' + g.linhas + '</td>' +
+          '<td style="text-align:right"><button class="btn btn-sm" type="button" data-add="' +
+            esc(g.nome) + '" data-cnpj="' + esc(g.raiz) + '">+ cadastrar</button></td>' +
+        '</tr>';
+      }).join('')
+    : '<tr><td style="color:var(--ink-3)">Nenhum embarcador de fora do cadastro nesta rota' +
+      (STATE.fonte ? '' : ' — carregue um relatório primeiro') + '.</td></tr>';
+}
+
+function pintarAjustes(){
+  $('#fOrigem').value = CFG.origem;
+  $('#fDestino').value = CFG.destino;
+  $('#fTodasRotas').checked = !!CFG.todasRotas;
+  $('#fAtencao').value = CFG.diasAtencao;
+  $('#fCritico').value = CFG.diasCritico;
+  $('#fBaseData').value = CFG.baseData;
+  $('#fExcluirDes').checked = !!CFG.juntarDesembarque;
+
+  const linhas = Array.from(STATE.statusVistos.entries())
+    .sort(function(a,b){ return b[1].total - a[1].total; });
+  const OPCOES = [['piso','no piso — dar baixa'],['transito','não chegou — desembarque'],['concluido','concluída — fora do backlog']];
+  $('#tblStatus tbody').innerHTML = linhas.length
+    ? '<tr><th>Status no relatório</th><th style="text-align:right">Linhas</th><th style="text-align:right">Nossos</th><th>Significa</th></tr>' +
+      linhas.map(function(e){
+        const atual = classeDe(e[0]);
+        return '<tr>' +
+          '<td class="mono">' + esc(e[0]) + (statusAlerta(e[0]) ? ' <span class="chip chip-crit">exceção</span>' : '') + '</td>' +
+          '<td class="num">' + e[1].total + '</td>' +
+          '<td class="num">' + e[1].nossos + '</td>' +
+          '<td><select class="sel" data-status="' + esc(e[0]) + '">' +
+            OPCOES.map(function(o){
+              return '<option value="' + o[0] + '"' + (o[0] === atual ? ' selected' : '') + '>' + o[1] + '</option>';
+            }).join('') +
+          '</select></td>' +
+        '</tr>';
+      }).join('')
+    : '<tr><td style="color:var(--ink-3)">Carregue um relatório para ver os status que ele traz.</td></tr>';
+}
+
+/* ---------- 13. Eventos --------------------------------------------------- */
+function ligarEventos(){
+  const zona = $('#dropZone');
+
+  $('#btnPick').addEventListener('click', function(){ $('#fileInput').click(); });
+  $('#btnOther').addEventListener('click', function(){
+    document.body.classList.remove('has-data');
+    STATE.fonte = null; STATE.itens = []; STATE.demo = false;
+    limparErro();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  });
+  $('#fileInput').addEventListener('change', function(e){
+    if(e.target.files && e.target.files[0]) lerArquivo(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  ['dragenter','dragover'].forEach(function(ev){
+    zona.addEventListener(ev, function(e){ e.preventDefault(); zona.classList.add('is-over'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    zona.addEventListener(ev, function(e){ e.preventDefault(); zona.classList.remove('is-over'); });
+  });
+  zona.addEventListener('drop', function(e){
+    if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) lerArquivo(e.dataTransfer.files[0]);
+  });
+  window.addEventListener('dragover', function(e){ e.preventDefault(); });
+  window.addEventListener('drop', function(e){
+    e.preventDefault();
+    if(!document.body.classList.contains('has-data') || !e.dataTransfer) return;
+    if(e.dataTransfer.files && e.dataTransfer.files[0]) lerArquivo(e.dataTransfer.files[0]);
+  });
+
+  document.addEventListener('paste', tratarColagem);
+  $('#btnPaste').addEventListener('click', function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(txt){
+        if(txt && txt.trim()){
+          const m = parseDelimitado(txt);
+          if(m && m.length > 1){ usarMatriz(m, 'colado da planilha', false); return; }
+        }
+        pedirColagem();
+      }).catch(pedirColagem);
+    }else pedirColagem();
+  });
+
+  $('#btnDemo').addEventListener('click', carregarDemo);
+  $('#btnDemo2').addEventListener('click', carregarDemo);
+
+  $$('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      STATE.tab = t.dataset.tab;
+      if(STATE.tab !== 'baixa') STATE.sev = null;
+      render();
+    });
+  });
+  $$('.card').forEach(function(b){
+    b.addEventListener('click', function(){
+      const sev = b.dataset.sev;
+      if(sev === 'desembarque'){
+        STATE.tab = STATE.tab === 'desembarque' ? 'baixa' : 'desembarque';
+        STATE.sev = null;
+      }else{
+        STATE.tab = 'baixa';
+        STATE.sev = STATE.sev === sev ? null : sev;
+      }
+      render();
+    });
+  });
+
+  let tq = null;
+  $('#q').addEventListener('input', function(e){
+    clearTimeout(tq);
+    const v = e.target.value;
+    tq = setTimeout(function(){ STATE.q = v; render(); }, 120);
+  });
+  $('#sortBy').addEventListener('change', function(e){ STATE.ordem = e.target.value; render(); });
+
+  $('#board').addEventListener('click', function(e){
+    const cp = e.target.closest('.copy-awb');
+    if(cp){
+      copiar(cp.dataset.copy, 'AWB ' + cp.dataset.copy + ' copiada.');
+      cp.classList.add('is-ok');
+      cp.innerHTML = ICONE_OK;
+      setTimeout(function(){ cp.classList.remove('is-ok'); cp.innerHTML = ICONE_COPIA; }, 1500);
+      return;
+    }
+    const bt = e.target.closest('.row-toggle');
+    if(!bt) return;
+    const row = bt.closest('.awb-row');
+    const aberto = bt.getAttribute('aria-expanded') === 'true';
+    const det = row.querySelector('.row-detail');
+    if(aberto){ if(det) det.remove(); bt.setAttribute('aria-expanded','false'); return; }
+    const it = STATE.itens.find(function(x){ return x.completa === row.dataset.awb; });
+    if(!it) return;
+    row.insertAdjacentHTML('beforeend', detalheHtml(it));
+    bt.setAttribute('aria-expanded','true');
+  });
+
+  $('#btnCopyAwb').addEventListener('click', function(){
+    const l = filtrar(ordenar(listaDe(STATE.tab)));
+    if(!l.length){ toast('Não há AWBs nesta lista para copiar.'); return; }
+    copiar(l.map(function(x){ return x.numero; }).join(', '),
+      l.length + ' ' + plural(l.length,'AWB copiada','AWBs copiadas') + ' (só os 8 dígitos).');
+  });
+  $('#btnCopyTab').addEventListener('click', function(){
+    const l = filtrar(ordenar(listaDe(STATE.tab)));
+    if(!l.length){ toast('Não há linhas nesta lista para copiar.'); return; }
+    const cab = ['CLIENTE','AWB','DIAS NO PISO','ACAO','CRITICIDADE','ENTRADA','VOO','TIPO','STATUS'];
+    const rot = { critico:'CRITICO', atencao:'ATENCAO', normal:'No prazo', semdata:'sem data' };
+    const txt = [cab.join('\t')].concat(l.map(function(x){
+      return [ x.cliente, x.numero,
+               (x.dias===null||x.dias===undefined) ? '' : x.dias,
+               acaoDe(x).txt, rot[x.sev],
+               fmtData(x.dExec), fmtData(x.dVoo), x.tipo, x.status ].join('\t');
+    })).join('\n');
+    copiar(txt, 'Tabela copiada — cole no Excel.');
+  });
+
+  $('#btnClientes').addEventListener('click', function(){ pintarClientes(); abrir('#modalClientes'); });
+  $('#btnAjustes').addEventListener('click', function(){ pintarAjustes(); abrir('#modalAjustes'); });
+
+  $$('.scrim').forEach(function(s){
+    s.addEventListener('click', function(e){
+      if(e.target === s || e.target.closest('[data-close]')) fechar(s);
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      const aberto = $$('.scrim').find(function(s){ return !s.hidden; });
+      if(aberto){ fechar(aberto); return; }
+    }
+    if(e.key === '/' && document.body.classList.contains('has-data')){
+      const t = e.target.tagName;
+      if(t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT'){ e.preventDefault(); $('#q').focus(); }
+    }
+  });
+
+  $('#modalClientes').addEventListener('click', function(e){
+    const add = e.target.closest('[data-add]');
+    if(add){
+      const nome = add.dataset.add;
+      if(!CLIENTES.some(function(c){ return norm(c.nome) === norm(nome); })){
+        CLIENTES.push({ nome:nome, cnpj:add.dataset.cnpj || '' });
+        salvarPrefs(); processar(); pintarClientes();
+        toast(nome + ' entrou no cadastro.');
+      }
+      return;
+    }
+    const del = e.target.closest('[data-del]');
+    if(del){
+      CLIENTES = CLIENTES.filter(function(c){ return c.nome !== del.dataset.del; });
+      salvarPrefs(); processar(); pintarClientes();
+      toast('Cliente removido do cadastro.');
+    }
+  });
+  $('#btnAddCli').addEventListener('click', function(){
+    const nome = $('#novoNome').value.trim();
+    const cnpj = digitos($('#novoCnpj').value);
+    if(!nome){ toast('Escreva a razão social do cliente.'); $('#novoNome').focus(); return; }
+    if(cnpj && cnpj.length !== 8 && cnpj.length !== 14){
+      toast('O CNPJ precisa ter 8 dígitos (raiz) ou 14 (filial).'); $('#novoCnpj').focus(); return;
+    }
+    CLIENTES.push({ nome:nome, cnpj:cnpj });
+    $('#novoNome').value = ''; $('#novoCnpj').value = '';
+    salvarPrefs(); processar(); pintarClientes();
+    toast(nome + ' entrou no cadastro.');
+  });
+  $('#btnResetCli').addEventListener('click', function(){
+    CLIENTES = CLIENTES_PADRAO.slice();
+    salvarPrefs(); processar(); pintarClientes();
+    toast('Cadastro voltou aos ' + CLIENTES.length + ' clientes padrão.');
+  });
+
+  $('#tblStatus').addEventListener('change', function(e){
+    const sel = e.target.closest('select[data-status]');
+    if(!sel) return;
+    const st = sel.dataset.status;
+    const tira = function(l){ return l.filter(function(x){ return norm(x) !== norm(st); }); };
+    CFG.statusConcluidos = tira(CFG.statusConcluidos);
+    CFG.statusTransito = tira(CFG.statusTransito);
+    if(sel.value === 'concluido') CFG.statusConcluidos = CFG.statusConcluidos.concat([st]);
+    if(sel.value === 'transito') CFG.statusTransito = CFG.statusTransito.concat([st]);
+  });
+  $('#btnAplicar').addEventListener('click', function(){
+    const at = parseInt($('#fAtencao').value, 10);
+    const cr = parseInt($('#fCritico').value, 10);
+    if(!isFinite(at) || !isFinite(cr) || at < 1 || cr <= at){
+      toast('O limite do vermelho precisa ser maior que o do amarelo.'); return;
+    }
+    CFG.diasAtencao = at;
+    CFG.diasCritico = cr;
+    CFG.origem = ($('#fOrigem').value || 'MAO').trim().toUpperCase();
+    CFG.destino = ($('#fDestino').value || 'VCP').trim().toUpperCase();
+    CFG.todasRotas = $('#fTodasRotas').checked;
+    CFG.baseData = $('#fBaseData').value;
+    CFG.juntarDesembarque = $('#fExcluirDes').checked;
+    salvarPrefs();
+    if(STATE.fonte) processar(); else render();
+    fechar($('#modalAjustes'));
+    toast('Ajustes aplicados.');
+  });
+  $('#btnResetCfg').addEventListener('click', function(){
+    CFG = Object.assign({}, CFG_PADRAO);
+    salvarPrefs(); pintarAjustes();
+    if(STATE.fonte) processar();
+    toast('Ajustes voltaram ao padrão.');
+  });
+}
+
+function pedirColagem(){
+  const ta = $('#pasteCatch');
+  ta.value = '';
+  ta.focus();
+  toast('Aperte Ctrl+V agora para colar o relatório.');
+}
+
+/* ---------- 14. Dados de exemplo ------------------------------------------ */
+function carregarDemo(){
+  // Mesmas 24 colunas e o mesmo vocabulário de status do relatório da Azul.
+  // Os dados são inventados aqui, só para a página ter o que mostrar.
+  const cab = ['AWBPrefix','AWBNumber','OriginCode','DestinationCode','ExecutionDateTime',
+    'PiecesCount','OPSStation','FltNo','FltDt','FltOrigin','FltDestination','StatusDescription',
+    'No of Pieces','StatusDescriptionEN','ApproxSLA','BillTo','ProductType','Shipper','Consignee',
+    'Consolidator','NotifyParty','ServiceTaker','DeliveryRequest','GrossWt'];
+
+  const hoje = new Date();
+  const iso = function(n, h){
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - n, h || 9, 14, 0);
+    return d.toISOString();
+  };
+  const EN = { 'Pendente Entrega':'Arrived', 'Pendente Desembarque':'Departed',
+               'Pendente Embarque':'Accepted', 'Entregue':'Delivered', 'Baixado':'Return',
+               'Missing Cargo':'Flight Planning' };
+
+  // [dias, AWB, cliente, status, tipo, peças, peso, produto]
+  const base = [
+    [34,'04128456','04961504000129-ACTUAL CARGO LTDA ME','Pendente Entrega','RETIRA',12,318.4,'PREMIUM_CORP'],
+    [28,'57712003','25009450000176-WT AMAZONIA LOGISTICA LTDA','Pendente Entrega','RETIRA',4,96.0,'STANDARD'],
+    [26,'57705566','14187611000286-VIKTORIA CARGAS E DESPACHOS LTDA','Pendente Desembarque','RETIRA',11,276.4,'STANDARD'],
+    [24,'00934871','07348003000160-M R CARGAS E ENCOMENDAS LTDA EPP','Pendente Entrega','RETIRA',31,742.5,'LH_PREMIUM'],
+    [23,'57722840','03271852000101-UNICARGO TRANSPORTES E CARGAS LTDA','Pendente Entrega','ENTREGA',13,344.7,'EXPRESSO'],
+    [21,'57798120','13639824000158-PRONTO CARGO FARMA LTDA','Missing Cargo','RETIRA',2,41.3,'PREMIUM_CORP'],
+    [19,'04455102','58890252000113-DHL EXPRESS BRAZIL LTDA','Pendente Entrega','RETIRA',8,187.9,'EXPRESSO_CORP'],
+    [17,'00918702','05342379000301-KM CARGO MULTIMODAL E LOGISTICA LTDA','Pendente Desembarque','RETIRA',5,118.2,'STANDARD'],
+    [16,'57703994','03887831000387-MODERN TRANSPORTE AEREO DE CARGA SA','Pendente Entrega','RETIRA',19,503.2,'STANDARD'],
+    [15,'57718003','57507378000365-EMS SA','Entregue','RETIRA',44,1019.4,'PREMIUM_CORP'],
+    [14,'00871245','01838723000127-BRF SA','Pendente Entrega','RETIRA',54,1284.0,'STANDARD'],
+    [12,'57766310','32818709000195-ALYA TRANSPORTES E LOGISTICA LTDA','Pendente Entrega','RETIRA',6,132.7,'ECOMM_CORP'],
+    [11,'04390017','02735565001629-DSV SOLUTIONS BRASIL SERVICOS DE LOGISTICA LTDA','Pendente Entrega','RETIRA',3,74.1,'LH_PREMIUM'],
+    [10,'04401228','02895964000170-EXTRA LOGISTICA E DISTRIBUICAO LTDA','Baixado','RETIRA',6,143.0,'STANDARD'],
+    [9,'57741228','07275920000161-LENOVO TECNOLOGIA BRASIL LIMITADA','Pendente Entrega','RETIRA',22,611.8,'PREMIUM_CORP'],
+    [8,'00887451','68688274000159-META CARGO SERVICOS E TRANSPORTE AEREOS LTDA EPP','Pendente Entrega','ENTREGA',2,55.9,'EXPRESSO'],
+    [7,'00902330','00702501000110-CARGOCENTER AGENCIA DE CARGAS LTDA','Pendente Entrega','RETIRA',9,204.6,'STANDARD'],
+    [6,'04477310','33805990000194-NOVA SOLUCAO LOGISTICA  TRANSPORTE LTDA','Pendente Embarque','RETIRA',28,690.5,'NV_STANDARD_CORP'],
+    [5,'57780455','47705660000131-SUPERSONIC LOGISTICA E TRANSPORTES LTDA','Pendente Entrega','RETIRA',15,389.0,'ECOMM_CORP'],
+    [3,'04512907','26729300000108-IBL TRANSPORTES DE VALORES LTDA','Pendente Entrega','RETIRA',1,12.5,'PREMIUM'],
+    [2,'57799001','21163155000208-ZYXEL COMMUNICATIONS DO BRASIL LTDA','Pendente Entrega','RETIRA',7,158.3,'STANDARD'],
+    // fora do cadastro: caem em "outros clientes"
+    [13,'57751002','15436940000367-AMAZON SERVICOS DE VAREJO DO BRASIL LTDA GRU5','Pendente Entrega','RETIRA',17,402.1,'ECOMM_CORP'],
+    [20,'00961300','42446277000192-SHPX LOGISTICA LTDA','Pendente Entrega','RETIRA',9,233.8,'STANDARD'],
+    [4,'04588219','04628426000145-TECHNOS DA AMAZONIATECHNOS DA AMAZ','Pendente Entrega','RETIRA',3,67.2,'STANDARD']
+  ];
+
+  const linha = function(b, pecasLinha, status, i){
+    return [ '577', b[1], 'MAO', 'VCP', iso(b[0]), b[5], 'VCP',
+             'AD' + (4000 + (i * 7) % 90), iso(Math.max(0, b[0] - 1), 0), 'MAO', 'VCP',
+             status, pecasLinha, EN[status] || 'Arrived', iso(b[0] - 2, 18), b[2], b[7] + '-' + b[7],
+             '0000000000' + (100 + i) + '-EMBARCADOR ' + (i + 1), '000000000000' + (10 + i) + '-DESTINATARIO ' + (i + 1),
+             '-', '-', b[2], b[4], b[6] ];
+  };
+
+  const linhas = [];
+  base.forEach(function(b, i){ linhas.push(linha(b, b[5], b[3], i)); });
+
+  // A mesma AWB em duas linhas com status diferentes: entrega parcial.
+  const parcial = [22,'57744120','07275920000161-LENOVO TECNOLOGIA BRASIL LIMITADA','Pendente Entrega','RETIRA',9,241.6,'PREMIUM_CORP'];
+  linhas.push(linha(parcial, 6, 'Entregue', 30));
+  linhas.push(linha(parcial, 3, 'Pendente Entrega', 30));
+
+  // uma linha de outra rota, para mostrar o filtro trabalhando
+  const foraRota = linha([9,'04999001','04961504000129-ACTUAL CARGO LTDA ME','Pendente Entrega','RETIRA',5,120.0,'STANDARD'], 5, 'Pendente Entrega', 31);
+  foraRota[2] = 'CGH';
+  linhas.push(foraRota);
+
+  usarMatriz([cab].concat(linhas), 'dados de exemplo', true);
+  toast('Carregado com dados de exemplo — troque pelo relatório de verdade quando quiser.');
+}
+
+/* ---------- 15. Início ---------------------------------------------------- */
+carregarPrefs();
+ligarEventos();
+render();
+</script>
+
+</body>
+</html>
